@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Teams{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <h1>Teams</h1>
+    {% if user_profile.is_director %}<a href="{% url 'club:team_create' %}" class="btn btn-primary">Add Team</a>{% endif %}
+</div>
+<div class="card">
+    <table class="table">
+        <thead><tr><th>Name</th><th>Season</th><th>Artists</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for team in teams %}
+        <tr>
+            <td>{{ team.name }}</td>
+            <td>{{ team.season|default:"—" }}</td>
+            <td>{{ team.artist_count }}</td>
+            <td>{% if team.is_active %}Active{% else %}Inactive{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No teams available.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

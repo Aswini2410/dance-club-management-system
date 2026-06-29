@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Records{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <h1>Attendance Records</h1>
+    {% if not user.artistuser %}
+    <div>
+        <a href="{% url 'club:attendance_bulk' %}" class="btn btn-secondary">Bulk Entry</a>
+        <a href="{% url 'club:attendance_create' %}" class="btn btn-primary">Record Attendance</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Filter Section -->
+<div class="filter-bar">
+    {% if user.artistuser %}
+        <!-- Artist sees only date filters -->
+        <input type="date" id="fromDate" class="form-control" style="max-width: 130px;" placeholder="From">
+        <input type="date" id="toDate" class="form-control" style="max-width: 130px;" placeholder="To">
+        <button onclick="applyFilters()" class="btn btn-primary">Filter</button>
+        <button onclick="clearFilters()" class="btn btn-outline">Clear</button>
+    {% else %}
+        <!-- Staff sees all filters -->
+        <input type="text" id="searchArtist" placeholder="Search by name..." class="form-control" style="max-width: 200px;">
+        
+        <select id="teamFilter" class="form-control" style="max-width: 150px;">
+            <option value="">All teams</option>
+            {% for team in teams %}
+                <option value="{{ team.id }}">{{ team.name }}</option>
+            {% endfor %}
+        </select>
+        
+        <input type="date" id="fromDate" class="form-control" style="max-width: 130px;" placeholder="From">
+        
+        <input type="date" id="toDate" class="form-control" style="max-width: 130px;" placeholder="To">
+        
+        <select id="recordedByFilter" class="form-control" style="max-width: 130px;">
+            <option value="">Recorded by</option>
+            {% for user in staff_users %}
+                <option value="{{ user.id }}">{{ user.get_full_name|default:user.username }}</option>
+            {% endfor %}
+        </select>
+        
+        <button onclick="applyFilters()" class="btn btn-primary">Filter</button>
+        <button onclick="clearFilters()" class="btn btn-outline">Clear</button>
+    {% endif %}
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Artist</th>
+                <th>Team</th>
+                <th>Status</th>
+                <th>Recorded By</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in records %}
+        <tr>
+            <td>{{ r.session_date }}</td>
+            <td>{{ r.artist.display_name }}</td>
+            <td>{{ r.team.name }}</td>
+            <td>{{ r.get_status_display }}</td>
+            <td>{{ r.recorded_by.username|default:"—" }}</td>
+        </tr>
+        {% empty %}
+            <tr><td colspan="5">No attendance records found.{% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function applyFilters() {
+        {% if user.artistuser %}
+            // Artist: only date filters
+            var fromDate = document.getElementById('fromDate').value;
+            var toDate = document.getElementById('toDate').value;
+            
+            var url = window.location.pathname + '?';
+            if (fromDate) url += 'from_date=' + fromDate + '&';
+            if (toDate) url += 'to_date=' + toDate + '&';
+        {% else %}
+            // Staff: all filters
+            var search = document.getElementById('searchArtist').value;
+            var team = document.getElementById('teamFilter').value;
+            var fromDate = document.getElementById('fromDate').value;
+            var toDate = document.getElementById('toDate').value;
+            var recordedBy = document.getElementById('recordedByFilter').value;
+            
+            var url = window.location.pathname + '?';
+            if (search) url += 'artist=' + encodeURIComponent(search) + '&';
+            if (team) url += 'team=' + team + '&';
+            if (fromDate) url += 'from_date=' + fromDate + '&';
+            if (toDate) url += 'to_date=' + toDate + '&';
+            if (recordedBy) url += 'recorded_by=' + recordedBy + '&';
+        {% endif %}
+        
+        window.location.href = url;
+    }
+    
+    function clearFilters() {
+        window.location.href = window.location.pathname;
+    }
+    
+    // Load current filter values from URL
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        {% if user.artistuser %}
+            document.getElementById('fromDate').value = urlParams.get('from_date') || '';
+            document.getElementById('toDate').value = urlParams.get('to_date') || '';
+        {% else %}
+            document.getElementById('searchArtist').value = urlParams.get('artist') || '';
+            document.getElementById('teamFilter').value = urlParams.get('team') || '';
+            document.getElementById('fromDate').value = urlParams.get('from_date') || '';
+            document.getElementById('toDate').value = urlParams.get('to_date') || '';
+            document.getElementById('recordedByFilter').value = urlParams.get('recorded_by') || '';
+        {% endif %}
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Overview of your dance club records</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.artist_count }}</span>
+        <span class="stat-label">Artists</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.team_count }}</span>
+        <span class="stat-label">Teams</span>
+    </div>
+    <div class="stat-card stat-warning">
+        <span class="stat-value">{{ stats.minor_count }}</span>
+        <span class="stat-label">Minors</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ stats.today_attendance }}</span>
+        <span class="stat-label">Today's Attendance</span>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Quick Actions</h2>
+        <div class="action-buttons">
+            <a href="{% url 'club:artist_create' %}" class="btn btn-primary">Add Artist</a>
+            <a href="{% url 'club:attendance_create' %}" class="btn btn-secondary">Record Attendance</a>
+            <a href="{% url 'club:attendance_bulk' %}" class="btn btn-secondary">Bulk Attendance</a>
+            <a href="{% url 'club:injury_create' %}" class="btn btn-secondary">Report Injury</a>
+            <a href="{% url 'club:performance_create' %}" class="btn btn-secondary">Add Performance Stat</a>
+        </div>
+    </div>
+    <div class="card">
+        <h2>Recent Injuries</h2>
+        {% if stats.recent_injuries %}
+        <table class="table">
+            <thead><tr><th>Artist</th><th>Type</th><th>Date</th></tr></thead>
+            <tbody>
+            {% for injury in stats.recent_injuries %}
+            <tr>
+                <td>{{ injury.artist.display_name }}</td>
+                <td>{{ injury.injury_type }}</td>
+                <td>{{ injury.reported_date }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No recent injury records.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

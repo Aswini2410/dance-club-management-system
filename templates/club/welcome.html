@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+{% block title %}Welcome | Rhythmix Dance School{% endblock %}
+
+{% block content %}
+<style>
+    .welcome-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #0f1419 0%, #1a2332 100%);
+        padding: 20px 40px;
+    }
+    
+    /* Navigation Bar */
+    .navbar-custom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #2d3a4f;
+        flex-wrap: wrap;
+    }
+    .nav-logo {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #e8edf4;
+    }
+    .nav-logo span {
+        color: #7c5cff;
+    }
+    .nav-links-custom {
+        display: flex;
+        list-style: none;
+        gap: 25px;
+        flex-wrap: wrap;
+    }
+    .nav-links-custom a {
+        color: #8b9cb3;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.3s;
+        cursor: pointer;
+    }
+    .nav-links-custom a:hover {
+        color: #e8edf4;
+    }
+    .nav-buttons {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+    .nav-btn-signin {
+        background: transparent;
+        border: 1px solid #7c5cff;
+        color: #7c5cff;
+        padding: 8px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+    .nav-btn-signin:hover {
+        background: #7c5cff;
+        color: #fff;
+    }
+    .nav-btn-join {
+        background: #7c5cff;
+        border: none;
+        color: #fff;
+        padding: 8px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+    .nav-btn-join:hover {
+        background: #6a4ae8;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 60px 0 40px 0;
+        flex-wrap: wrap;
+    }
+    .hero-left {
+        flex: 1;
+        min-width: 300px;
+    }
+    .hero-left h1 {
+        font-size: 3.5rem;
+        color: #e8edf4;
+        margin-bottom: 15px;
+        line-height: 1.2;
+    }
+    .hero-left h1 span {
+        color: #7c5cff;
+    }
+    .hero-left p {
+        color: #8b9cb3;
+        font-size: 1.1rem;
+        max-width: 500px;
+        margin-bottom: 25px;
+    }
+    .hero-buttons {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    .btn-hero-primary {
+        background: #7c5cff;
+        border: none;
+        color: #fff;
+        padding: 14px 40px;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .btn-hero-primary:hover {
+        background: #6a4ae8;
+        transform: translateY(-2px);
+    }
+    .btn-hero-secondary {
+        background: transparent;
+        border: 1px solid #2d3a4f;
+        color: #e8edf4;
+        padding: 14px 30px;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .btn-hero-secondary:hover {
+        border-color: #7c5cff;
+        color: #7c5cff;
+    }
+    .hero-right {
+        flex: 1;
+        min-width: 300px;
+        text-align: center;
+    }
+    .hero-right h1 {
+        color: var(--text);
+        font-size: 2.8rem;
+        margin-bottom: 5px;
+        letter-spacing: 1px;
+    }
+    .hero-right p {
+        color: var(--primary);
+        font-size: 1rem;
+        letter-spacing: 2px;
+        margin-bottom: 40px;
+    }
+    .hero-right img {
+        max-width: 220px;
+        height: auto;
+    }
+
+    /* Content Sections (Hidden by default) */
+    .content-section {
+        display: none;
+        padding: 40px 0;
+        color: var(--text);
+    }
+    .content-section.active {
+        display: block;
+    }
+    .content-section h2 {
+        font-size: 2.5rem;
+        color: var(--primary);
+        margin-bottom: 20px;
+    }
+    .content-section p {
+        color: var(--muted);
+        font-size: 1.1rem;
+        max-width: 700px;
+        line-height: 1.8;
+    }
+
+    .footer-custom {
+        margin-top: 60px;
+        padding-top: 20px;
+        border-top: 1px solid #2d3a4f;
+        text-align: center;
+        color: #8b9cb3;
+        font-size: 0.85rem;
+    }
+    .footer-custom a {
+        color: #8b9cb3;
+        text-decoration: none;
+        margin: 0 15px;
+        cursor: pointer;
+    }
+    .footer-custom a:hover {
+        color: #7c5cff;
+    }
+
+    @media (max-width: 768px) {
+        .navbar-custom {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+        .nav-links-custom {
+            justify-content: center;
+        }
+        .hero-left h1 {
+            font-size: 2.5rem;
+        }
+        .hero-right h1 {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+
+<div class="welcome-container">
+    
+    <!-- Navigation -->
+    <nav class="navbar-custom">
+        <div class="nav-logo">RHYTHMIX DANCE SCHOOL<span></span></div>
+        <ul class="nav-links-custom">
+            <li><a onclick="showSection('learn')">Learn Dance</a></li>
+            <li><a onclick="showSection('whatson')">What's On</a></li>
+            <li><a onclick="showSection('spaces')">Spaces</a></li>
+            <li><a onclick="showSection('about')">About Us</a></li>
+            <li><a onclick="showSection('support')">Support Us</a></li>
+            <li><a onclick="showSection('join')">Join Us</a></li>
+        </ul>
+        <div class="nav-buttons">
+            <a href="{% url 'club:login' %}" class="nav-btn-signin">Sign In</a>
+            <a href="{% url 'club:login' %}" class="nav-btn-join">Join Us</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section (Default) -->
+    <div id="home-section" class="hero-section">
+        <div class="hero-left">
+            <h1>Learn Dance <br><span>Feel the Rhythm</span></h1>
+            <p>Join Rhythmix Dance School and experience the joy of movement. Classes for all ages from 7 to 70.</p>
+            <div class="hero-buttons">
+                <a onclick="showSection('contact')" class="btn-hero-secondary" style="cursor: pointer;">For Booking Contact Us</a>
+            </div>
+        </div>
+        <div class="hero-right">
+            <img src="/static/LogoDesign1.png" alt="Rhythmix Logo" style="max-width: 280px; height: auto;">
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div id="contact" class="content-section">
+        <h2>Contact Us</h2>
+        <p>We'd love to hear from you! Reach out to us through any of the following channels:</p>
+    
+        <div style="margin: 30px 0; padding: 25px; background: var(--surface); border-radius: 10px; border: 1px solid var(--border);">
+            <p style="margin: 15px 0; font-size: 1.1rem;">
+                <span style="color: var(--primary); font-size: 1.3rem;">📞</span> 
+                <strong>Phone:</strong> <span style="color: var(--text);">+65 87654321</span>
+            </p>
+            <p style="margin: 15px 0; font-size: 1.1rem;">
+                <span style="color: var(--primary); font-size: 1.3rem;">✉️</span> 
+                <strong>Email:</strong> <span style="color: var(--text);">info@rhythmixdance.com</span>
+            </p>
+            <p style="margin: 15px 0; font-size: 1.1rem;">
+                <span style="color: var(--primary); font-size: 1.3rem;">🌐</span> 
+                <strong>Website:</strong> <span style="color: var(--text);">www.rhythmixdance.com</span>
+            </p>
+            <p style="margin: 15px 0; font-size: 1.1rem;">
+                <span style="color: var(--primary); font-size: 1.3rem;">📍</span> 
+                <strong>Address:</strong> <span style="color: var(--text);">123 Dance Street, Singapore</span>
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 20px;">
+            <a href="#" style="color: var(--primary); text-decoration: none; padding: 10px 25px; border: 1px solid var(--border); border-radius: 8px; transition: all 0.3s; background: var(--surface);">
+                📘 Facebook
+             </a>
+            <a href="#" style="color: var(--primary); text-decoration: none; padding: 10px 25px; border: 1px solid var(--border); border-radius: 8px; transition: all 0.3s; background: var(--surface);">
+                📸 Instagram
+            </a>
+            <a href="#" style="color: var(--primary); text-decoration: none; padding: 10px 25px; border: 1px solid var(--border); border-radius: 8px; transition: all 0.3s; background: var(--surface);">
+                🐦 Twitter
+            </a>
+            <a href="#" style="color: var(--primary); text-decoration: none; padding: 10px 25px; border: 1px solid var(--border); border-radius: 8px; transition: all 0.3s; background: var(--surface);">
+                ▶️ YouTube
+            </a>
+        </div>
+    
+        <div style="margin-top: 30px;">
+            <a onclick="showSection('home')" style="color: var(--muted); text-decoration: none; cursor: pointer;">← Back to Home</a>
+        </div>
+    </div>
+
+    <!-- Content Sections -->
+    <div id="learn" class="content-section">
+        <h2>Learn Dance</h2>
+        <p>At Rhythmix Dance School, we offer classes in ballet, jazz, contemporary, and hip-hop. Our experienced instructors are dedicated to helping you find your rhythm and express yourself through movement. Whether you're a beginner or an experienced dancer, we have a class for you.</p>
+        <p>Classes are available for all ages from 7 to 70. Join us and discover the joy of dance!</p>
+    </div>
+
+    <div id="whatson" class="content-section">
+        <h2>What's On</h2>
+        <p>Stay updated with our latest performances, workshops, and events. We regularly host showcases, competitions, and community dance events.</p>
+        <p><strong>Upcoming Events:</strong></p>
+        <ul style="color: var(--muted); list-style: none; padding: 0;">
+            <li>🎭 Dance and Dazzle – 7 July 2026</li>
+            <li>🏆 Regional Championships – 14 June 2026</li>
+            <li>💃 Summer Workshop – 15-20 August 2026</li>
+        </ul>
+    </div>
+
+    <div id="spaces" class="content-section">
+        <h2>Spaces</h2>
+        <p>Our state-of-the-art facilities include two spacious dance studios with sprung floors, full-length mirrors, and professional sound systems. We also have changing rooms, waiting areas for parents, and a reception area.</p>
+        <p>Studios are available for hire for rehearsals, workshops, and private lessons.</p>
+    </div>
+
+    <div id="about" class="content-section">
+        <h2>About Us</h2>
+        <p>Rhythmix Dance School was founded in 2015 with a passion for dance and a commitment to excellence. We believe that dance is for everyone, and we strive to create a welcoming and inclusive environment for all.</p>
+        <p>Our mission is to inspire confidence, creativity, and discipline through the art of dance. We welcome students of all ages, backgrounds, and skill levels.</p>
+    </div>
+
+    <div id="support" class="content-section">
+        <h2>Support Us</h2>
+        <p>Your support helps us continue to provide high-quality dance education and performances to our community. You can support us by:</p>
+        <ul style="color: var(--muted); list-style: none; padding: 0;">
+            <li>💝 Donating to our scholarship fund</li>
+            <li>🎟️ Attending our performances</li>
+            <li>📢 Spreading the word about our programs</li>
+            <li>🤝 Volunteering at our events</li>
+        </ul>
+    </div>
+
+    <div id="join" class="content-section">
+        <h2>Join Us</h2>
+        <p>Ready to dance? Joining Rhythmix Dance School is easy! We offer classes for all ages and skill levels.</p>
+        <p><strong>How to join:</strong></p>
+        <ul style="color: var(--muted); list-style: none; padding: 0;">
+            <li>1️⃣ Choose your class</li>
+            <li>2️⃣ Fill out the registration form</li>
+            <li>3️⃣ Start dancing!</li>
+        </ul>
+        <br>
+        <a href="{% url 'club:login' %}" class="btn-hero-primary" style="display: inline-block; text-decoration: none;">Sign Up Now</a>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-custom">
+        <p>
+            <a onclick="showSection('about')">About Us</a>
+            <a onclick="showSection('contact')">Contact Us</a>
+            <a href="{% url 'club:login' %}">Sign In</a>
+            <a onclick="showSection('support')">Support Us</a>
+            <span style="color: #2d3a4f; margin: 0 10px;">|</span>
+            © 2026 Rhythmix Dance School
+        </p>
+    </div>
+
+</div>
+
+<script>
+    function showSection(sectionId) {
+        // Hide all sections
+        var home = document.getElementById('home-section');
+        if (home) home.style.display = 'none';
+        
+        var sections = document.querySelectorAll('.content-section');
+        sections.forEach(function(section) {
+            section.classList.remove('active');
+        });
+        
+        // Show the selected section
+        var target = document.getElementById(sectionId);
+        if (target) {
+            target.classList.add('active');
+        }
+
+        if (sectionId === 'home') {
+        var home = document.getElementById('home-section');
+        if (home) home.style.display = 'flex';
+        }
+        
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Show home section by default
+    document.addEventListener('DOMContentLoaded', function() {
+        var home = document.getElementById('home-section');
+        if (home) home.style.display = 'flex';
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{{ title }}</h1></div>
+<div class="card form-card">
+    <form method="post" class="form">
+        {% csrf_token %}
+        
+        {% for field in form %}
+            {% if field.name == 'legal_first_name' or field.name == 'legal_last_name' or field.name == 'preferred_name' or field.name == 'gender' %}
+                <div class="form-group">
+                    <label>{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                    {{ field }}
+                    {% if field.errors %}<span class="field-error">{{ field.errors.0 }}</span>{% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+        
+        <div class="form-group">
+            <label>Date of Birth *</label>
+            <input type="date" name="date_of_birth" class="form-control" value="{{ form.date_of_birth.value|date:'Y-m-d' }}">
+            {% if form.date_of_birth.errors %}<span class="field-error">{{ form.date_of_birth.errors.0 }}</span>{% endif %}
+        </div>
+        
+        {% for field in form %}
+            {% if field.name not in 'legal_first_name,legal_last_name,preferred_name,gender,date_of_birth,teams,username,password' %}
+                <div class="form-group">
+                    <label>{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                    {{ field }}
+                    {% if field.errors %}<span class="field-error">{{ field.errors.0 }}</span>{% endif %}
+                    {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+        
+        <div class="form-group">
+            <label>{{ form.teams.label }}</label>
+            {{ form.teams }}
+            {% if form.teams.errors %}<span class="field-error">{{ form.teams.errors.0 }}</span>{% endif %}
+        </div>
+        
+        <!-- Username and Password fields for artist login -->
+        <div class="form-group">
+            <label>Username (for login)</label>
+            {{ form.username }}
+            <small class="help-text">Leave blank to auto-generate (firstname.lastname)</small>
+        </div>
+
+        <div class="form-group">
+            <label>Password (for login)</label>
+            {{ form.password }}
+            <small class="help-text">Leave blank to use default: firstname123</small>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                 {% if artist %}Save Changes{% else %}Create{% endif %}
+            </button>
+            <a href="{% url 'club:artist_list' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

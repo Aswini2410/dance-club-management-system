@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}2FA Verification{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3>Two-Factor Authentication</h3>
+                </div>
+                <div class="card-body">
+                    <p>We've sent a 6-digit verification code to your email address.</p>
+                    <p>Please enter the code below to complete login.</p>
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group mb-3">
+                            <label>Verification Code</label>
+                            <input type="text" name="otp_code" class="form-control" placeholder="Enter 6-digit code" maxlength="6" required autofocus>
+                            <small class="text-muted">Code expires in 5 minutes</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Verify</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

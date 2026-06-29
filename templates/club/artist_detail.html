@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ artist.display_name }}{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <div>
+        <h1>{{ artist.display_name }}</h1>
+        <p>Age {{ artist.age }} &middot; {{ artist.get_status_display }}
+        {% if artist.is_minor %}<span class="badge badge-warning">Minor — consent required</span>{% endif %}
+        </p>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'club:artist_edit' artist.pk %}" class="btn btn-secondary">Edit</a>
+        {% if artist.is_minor %}
+        <a href="{% url 'club:guardian_add' artist.pk %}" class="btn btn-secondary">Add Guardian</a>
+        {% endif %}
+        {% if user_profile.is_director %}
+        <form method="post" action="{% url 'club:artist_delete' artist.pk %}" class="inline-form" onsubmit="return confirm('Archive this artist record?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Archive</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Personal Information</h2>
+        <dl class="detail-list">
+            <dt>Legal name</dt><dd>{{ artist.legal_first_name }} {{ artist.legal_last_name }}</dd>
+            <dt>Date of birth</dt><dd>{{ artist.date_of_birth }}</dd>
+            <dt>Emergency contact</dt><dd>{{ artist.emergency_contact_name }} — {{ artist.emergency_contact_phone }}</dd>
+            <dt>Photo consent</dt><dd>{% if artist.photo_consent %}Yes{% else %}No{% endif %}</dd>
+            <dt>Data consent</dt><dd>{% if artist.data_consent %}Yes{% else %}No{% endif %}</dd>
+        </dl>
+        {% if artist.medical_notes %}
+        <h3>Medical notes (summary)</h3>
+        <p>{{ artist.medical_notes }}</p>
+        {% endif %}
+    </div>
+    <div class="card">
+        <h2>Guardians</h2>
+        {% if guardians %}
+        <ul class="list">
+        {% for link in guardians %}
+            <li>{{ link.guardian.first_name }} {{ link.guardian.last_name }} ({{ link.guardian.relationship }}) — {{ link.guardian.email }}</li>
+        {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">No guardians on file.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <h2>Recent Attendance</h2>
+    {% if attendance %}
+    <table class="table"><thead><tr><th>Date</th><th>Team</th><th>Status</th></tr></thead>
+    <tbody>{% for r in attendance %}<tr><td>{{ r.session_date }}</td><td>{{ r.team.name }}</td><td>{{ r.get_status_display }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="text-muted">No attendance records.</p>{% endif %}
+</div>
+
+<div class="card">
+    <h2>Injuries</h2>
+    {% if injuries %}
+    <table class="table"><thead><tr><th>Date</th><th>Type</th><th>Severity</th></tr></thead>
+    <tbody>{% for i in injuries %}<tr><td>{{ i.reported_date }}</td><td>{{ i.injury_type }}</td><td>{{ i.get_severity_display }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="text-muted">No injury records.</p>{% endif %}
+</div>
+
+<div class="card">
+    <h2>Performance Statistics</h2>
+    {% if performances %}
+    <table class="table"><thead><tr><th>Metric</th><th>Value</th><th>Event</th></tr></thead>
+    <tbody>{% for p in performances %}<tr><td>{{ p.metric_name }}</td><td>{{ p.metric_value }} {{ p.unit }}</td><td>{{ p.event|default:"—" }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="text-muted">No performance statistics.</p>{% endif %}
+</div>
+{% endblock %}

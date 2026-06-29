@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Injury Records{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <h1>Injury Records</h1>
+    {% if not user.artistuser %}
+    <a href="{% url 'club:injury_create' %}" class="btn btn-primary">Report Injury</a>
+    {% endif %}
+</div>
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Artist</th>
+                <th>Type</th>
+                <th>Area</th>
+                <th>Severity</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for injury in injuries %}
+            <tr>
+                <td>{{ injury.artist.display_name }}</td>
+                <td>{{ injury.injury_type }}</td>
+                <td>{{ injury.body_area }}</td>
+                <td>{{ injury.get_severity_display }}</td>
+                <td>{{ injury.reported_date }}</td>
+                <td>
+                    {% if injury.return_to_activity_date %}
+                        Recovered
+                    {% else %}
+                        Active
+                    {% endif %}
+                </td>
+                <td>
+                    {% if not user.artistuser %}
+                        <a href="{% url 'club:injury_edit' injury.pk %}" class="btn btn-sm btn-primary">Edit</a>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7">No injury records. </td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

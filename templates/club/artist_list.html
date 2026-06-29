@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Artists{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <h1>Artists</h1>
+    <div>
+        <a href="{% url 'club:artist_create' %}" class="btn btn-primary">Add Artist</a>
+        <a href="{% url 'club:export_artists' %}" class="btn btn-secondary">Export CSV</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="Search by name..." class="form-control" style="max-width: 250px;">
+        <select id="teamFilter" class="form-control" style="max-width: 200px;">
+            <option value="">All teams</option>
+            {% for team in teams %}
+                <option value="{{ team.name }}">{{ team.name }}</option>
+            {% endfor %}
+        </select>
+        <button onclick="applyFilters()" class="btn btn-primary">Filter</button>
+    </div>
+    
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Status</th>
+                <th>Minor</th>
+                <th>Teams</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="artistTableBody">
+        {% for artist in artists %}
+            <tr>
+                <td>
+                    {{ artist.display_name }}
+                    {% if artist.is_minor %}
+                        <span class="badge badge-warning">Minor</span>
+                    {% endif %}
+                </td>
+                <td>{{ artist.age }}</td>
+                <td>{{ artist.get_status_display }}</td>
+                <td>{{ artist.is_minor|yesno:"Yes,No" }}</td>
+                <td>{% for team in artist.teams.all %}{{ team.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                <td>
+                    <a href="{% url 'club:artist_edit' artist.pk %}" class="btn btn-sm btn-primary">Edit</a>
+                    {% if user.profile.role == 'director' %}
+                        <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete('{{ artist.pk }}', '{{ artist.display_name }}')">Delete</button>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">No artists found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--surface); padding:20px; border-radius:10px; max-width:400px; width:90%;">
+        <h3>Confirm Delete</h3>
+        <p>Are you sure you want to delete artist: <strong id="deleteArtistName"></strong>?</p>
+        <form id="deleteForm" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(artistId, artistName) {
+        document.getElementById('deleteArtistName').innerText = artistName;
+        document.getElementById('deleteForm').action = '/artists/' + artistId + '/delete/';
+        document.getElementById('deleteModal').style.display = 'block';
+    }
+    
+    function closeModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+    }
+    
+    window.onclick = function(event) {
+        var modal = document.getElementById('deleteModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+    
+    function applyFilters() {
+        var search = document.getElementById('searchInput').value.toLowerCase();
+        var team = document.getElementById('teamFilter').value;
+        var rows = document.getElementById('artistTableBody').getElementsByTagName('tr');
+        
+        for (var i = 0; i < rows.length; i++) {
+            var row = rows[i];
+            var name = row.cells[0].innerText.toLowerCase();
+            var teams = row.cells[4].innerText;
+            
+            var matchesSearch = search === '' || name.includes(search);
+            var matchesTeam = team === '' || teams.includes(team);
+            
+            if (matchesSearch && matchesTeam) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    }
+</script>
+{% endblock %}

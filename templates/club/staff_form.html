@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{{ title }}</h1></div>
+<div class="card form-card">
+    <form method="post" class="form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Username *</label>
+            {{ form.username }}
+            {% if form.username.errors %}<span class="field-error">{{ form.username.errors.0 }}</span>{% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label>First Name</label>
+            {{ form.first_name }}
+        </div>
+        
+        <div class="form-group">
+            <label>Last Name</label>
+            {{ form.last_name }}
+        </div>
+        
+        <div class="form-group">
+            <label>Email address</label>
+            {{ form.email }}
+        </div>
+        
+        <div class="form-group">
+            <label>Active</label>
+            {{ form.is_active }}
+        </div>
+        
+        <div class="form-group">
+            <label>Role</label>
+            <select name="role" class="form-control">
+                {% for role_value, role_label in roles %}
+                    <option value="{{ role_value }}" {% if selected_role == role_value %}selected{% endif %}>
+                        {{ role_label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Password {% if not form.instance.pk %}*{% endif %}</label>
+            <input type="password" name="password" class="form-control" {% if not form.instance.pk %}required{% endif %}>
+            {% if form.instance.pk %}<small class="help-text">Leave blank to keep current password.</small>{% endif %}
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if form.instance.pk %}Save Changes{% else %}Create Account{% endif %}
+            </button>
+            <a href="{% url 'club:staff_list' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

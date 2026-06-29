@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | Rhythmix Dance School{% endblock %}
+
+{% block content %}
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<script>
+    // Reset reCAPTCHA on page load (fixes missing checkbox after error)
+    window.onload = function() {
+        if (typeof grecaptcha !== 'undefined') {
+            grecaptcha.reset();
+        }
+    };
+</script>
+<style>
+    .g-recaptcha {
+        display: flex;
+        justify-content: center;
+        margin: 20px 0;
+    }
+</style>
+
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: space-between; padding: 0 100px;">
+    
+    <!-- Left side - School Name and Logo -->
+    <div style="flex: 1.2; display: flex; flex-direction: column; align-items: center; text-align: center;">
+        <h1 style="color: var(--text); font-size: 2.8rem; margin-bottom: 5px; letter-spacing: 1px;">RHYTHMIX DANCE SCHOOL</h1>
+        <p style="color: var(--primary); font-size: 1rem; letter-spacing: 2px; margin-bottom: 40px;">Feel the Rhythm</p>
+        <img src="/static/LogoDesign1.png" alt="Rhythmix Logo" style="max-width: 220px; height: auto;">
+    </div>
+    
+    <!-- Right side - Login Card -->
+    <div style="flex: 1; display: flex; justify-content: center;">
+        <div class="auth-card" style="width: 100%; max-width: 450px; margin: 0;">
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Welcome!</h2>
+            <p class="subtitle" style="margin-bottom: 1.5rem;">Welcome! Please Enter your Username and Password to Login</p>
+            
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            <form method="post" id="loginForm">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" name="username" id="username" class="form-control" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" name="password" id="password" class="form-control" placeholder="Enter your password" required>
+                </div>
+                
+                <!-- reCAPTCHA -->
+                <div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key }}" ></div>
+                
+                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                <div class="text-center mt-2">
+                    <small><a href="{% url 'password_reset' %}">Forgot Password?</a></small>
+                </div>
+            </form>
+            
+            <div class="auth-note text-center" style="margin-top: 1rem;">
+                <!--<small>Demo: director / Coach123! or coach1 / Coach123!</small>-->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Timetable{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <h1>Timetable</h1>
+    {% if user.profile.role == 'director' %}
+    <a href="{% url 'club:timetable_pdf_upload' %}" class="btn btn-primary">Upload Timetable</a>
+    {% endif %}
+</div>
+
+<div class="row">
+    {% for timetable in timetables %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h3>{{ timetable.title }}</h3>
+                <p class="text-muted">Version: {{ timetable.version }} | Uploaded: {{ timetable.uploaded_at|date:"d M Y" }}</p>
+                <p>{{ timetable.description|default:"No description" }}</p>
+                
+                <div class="mt-3">
+                    <a href="{{ timetable.pdf_file.url }}" target="_blank" class="btn btn-primary">View PDF</a>
+                    <a href="{{ timetable.pdf_file.url }}" download class="btn btn-secondary">Download PDF</a>
+                    
+                    {% if user.profile.role == 'director' %}
+                    <button type="button" class="btn btn-danger" onclick="confirmDelete('{{ timetable.pk }}', '{{ timetable.title }}')">Delete</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center">
+                <p>No timetable available.</p>
+                {% if user.profile.role == 'director' %}
+                <a href="{% url 'club:timetable_pdf_upload' %}" class="btn btn-primary">Upload Timetable PDF</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Delete Modal -->
+<div id="deleteModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--surface); padding:20px; border-radius:10px; max-width:400px; width:90%;">
+        <h3>Confirm Delete</h3>
+        <p>Are you sure you want to delete: <strong id="deleteTitle"></strong>?</p>
+        <form id="deleteForm" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(pdfId, title) {
+        document.getElementById('deleteTitle').innerText = title;
+        document.getElementById('deleteForm').action = '/timetable/' + pdfId + '/delete/';
+        document.getElementById('deleteModal').style.display = 'block';
+    }
+    
+    function closeModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+    }
+    
+    window.onclick = function(event) {
+        var modal = document.getElementById('deleteModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

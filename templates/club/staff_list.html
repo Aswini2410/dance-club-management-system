@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Staff Accounts{% endblock %}
+{% block content %}
+<div class="page-header flex-between">
+    <h1>Staff Accounts</h1>
+    <a href="{% url 'club:staff_create' %}" class="btn btn-primary">Add Staff</a>
+</div>
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Active</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for staff in staff %}
+            <tr>
+                <td>{{ staff.username }}</td>
+                <td>{{ staff.get_full_name|default:"—" }}</td>
+                <td>{{ staff.profile.get_role_display }}</td>
+                <td>{{ staff.is_active|yesno:"Yes,No" }}</td>
+                <td>
+                    <a href="{% url 'club:staff_edit' staff.pk %}" class="btn btn-sm btn-primary">Edit</a>
+                    {% if staff.profile.role != 'director' %}
+                        <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete('{{ staff.pk }}', '{{ staff.username }}')">Delete</button>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">No staff accounts.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--surface); padding:20px; border-radius:10px; max-width:400px; width:90%;">
+        <h3>Confirm Delete</h3>
+        <p>Are you sure you want to delete staff account: <strong id="deleteUsername"></strong>?</p>
+        <form id="deleteForm" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(userId, username) {
+        document.getElementById('deleteUsername').innerText = username;
+        document.getElementById('deleteForm').action = '/staff/' + userId + '/delete/';
+        document.getElementById('deleteModal').style.display = 'block';
+    }
+    
+    function closeModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+    }
+    
+    window.onclick = function(event) {
+        var modal = document.getElementById('deleteModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

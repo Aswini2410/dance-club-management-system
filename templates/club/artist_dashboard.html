@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h2>Welcome, {{ artist.display_name }}!</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="info-box">
+                                <strong>Age:</strong> {{ artist.age }}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-box">
+                                <strong>Status:</strong> {{ artist.get_status_display }}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-box">
+                                <strong>Emergency Contact:</strong> {{ artist.emergency_contact_name }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h4>Recent Attendance</h4>
+                </div>
+                <div class="card-body">
+                    {% if recent_attendance %}
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Team</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in recent_attendance %}
+                                <tr>
+                                    <td>{{ record.session_date }}</td>
+                                    <td>{{ record.team.name }}</td>
+                                    <td>{{ record.get_status_display }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p>No attendance records found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h4>Recent Injuries</h4>
+                </div>
+                <div class="card-body">
+                    {% if recent_injuries %}
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Injury Type</th>
+                                    <th>Severity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for injury in recent_injuries %}
+                                <tr>
+                                    <td>{{ injury.reported_date }}</td>
+                                    <td>{{ injury.injury_type }}</td>
+                                    <td>{{ injury.get_severity_display }}</td>
+                                    <td>
+                                        {% if injury.return_to_activity_date %}
+                                            Returned
+                                        {% else %}
+                                            Active
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p>No injury records found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h4>Performance Statistics</h4>
+                </div>
+                <div class="card-body">
+                    {% if recent_performances %}
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Metric</th>
+                                    <th>Value</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in recent_performances %}
+                                <tr>
+                                    <td>{{ stat.recorded_at|date:"Y-m-d" }}</td>
+                                    <td>{{ stat.metric_name }}</td>
+                                    <td>{{ stat.metric_value }} {{ stat.unit }}</td>
+                                    <td>{{ stat.notes|truncatechars:50 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p>No performance records found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

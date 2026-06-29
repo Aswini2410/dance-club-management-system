@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Bulk Attendance{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Bulk Attendance</h1></div>
+<div class="card form-card">
+    <form method="get" class="form filter-inline">
+        <div class="form-group">{{ form.team.label }} {{ form.team }}</div>
+        <div class="form-group">{{ form.session_date.label }} {{ form.session_date }}</div>
+        <button type="submit" class="btn btn-secondary">Load Artists</button>
+    </form>
+</div>
+{% if artists %}
+<form method="post" class="form">
+    {% csrf_token %}
+    <input type="hidden" name="team" value="{{ form.team.value }}">
+    <input type="hidden" name="session_date" value="{{ form.session_date.value }}">
+    <table class="table">
+        <thead><tr><th>Artist</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for artist in artists %}
+        <tr>
+            <td>{{ artist.display_name }}</td>
+            <td>
+                <select name="status_{{ artist.pk }}" class="form-control">
+                    <option value="present">Present</option>
+                    <option value="absent_excused">Absent (Excused)</option>
+                    <option value="absent_unexcused">Absent (Unexcused)</option>
+                    <option value="late">Late</option>
+                </select>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Save All</button></div>
+</form>
+{% endif %}
+{% endblock %}
